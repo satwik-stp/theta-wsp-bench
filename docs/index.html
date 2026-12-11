@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WSP-Bench: Unified 6-Axis Evaluation Harness for Weight-Space Foundation Models</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --accent: #059669;
+      --blue: #2563eb;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #065f46 100%);
+      color: #fff;
+      padding: 3.4rem 1.5rem 2.8rem;
+      text-align: center;
+    }
+    header h1 {
+      max-width: 920px;
+      margin: 0 auto 0.85rem;
+      font-size: clamp(1.7rem, 3.2vw, 2.45rem);
+      line-height: 1.22;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    header .subtitle { max-width: 800px; margin: 0 auto 1.2rem; color: #cbd5e1; font-size: 1.04rem; }
+    header .meta { font-size: 0.96rem; color: #e2e8f0; margin-bottom: 1.4rem; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 0.7rem; justify-content: center; }
+    .btn {
+      display: inline-block; padding: 0.55rem 1.15rem; border-radius: 999px; text-decoration: none;
+      font-weight: 600; font-size: 0.92rem; border: 1px solid rgba(255,255,255,0.28);
+      color: #fff; background: rgba(255,255,255,0.1);
+    }
+    .btn.primary { background: #2563eb; border-color: #3b82f6; }
+    .btn:hover { background: rgba(255,255,255,0.22); }
+    main { max-width: 1080px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 2.2rem; }
+    .kpi {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 1.15rem 1.2rem; box-shadow: 0 1px 3px rgba(15,23,42,0.04);
+    }
+    .kpi .num { font-size: 1.65rem; font-weight: 800; color: var(--accent); line-height: 1.15; }
+    .kpi .num.blue { color: var(--blue); }
+    .kpi .label { margin-top: 0.35rem; font-size: 0.88rem; color: var(--muted); }
+    section {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 1.75rem 1.85rem; margin-bottom: 1.8rem; box-shadow: 0 1px 4px rgba(15,23,42,0.04);
+    }
+    h2 { margin: 0 0 0.8rem; font-size: 1.38rem; letter-spacing: -0.015em; }
+    .fig-wrap { margin: 1.25rem 0 0.6rem; text-align: center; }
+    .fig-wrap img { width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--border); }
+    .caption { font-size: 0.9rem; color: var(--muted); margin-top: 0.5rem; text-align: left; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin-top: 0.7rem; }
+    th, td { padding: 0.65rem 0.75rem; border-bottom: 1px solid var(--border); text-align: right; }
+    th:first-child, td:first-child { text-align: left; }
+    thead th { background: #f8fafc; font-weight: 700; color: #334155; cursor: pointer; }
+    thead th:hover { background: #eff6ff; }
+    .best { font-weight: 800; color: #047857; }
+    .highlight-row { background: #ecfdf5; }
+    pre {
+      background: #0f172a; color: #e2e8f0; padding: 1.05rem 1.2rem;
+      border-radius: 10px; overflow-x: auto; font-size: 0.84rem; line-height: 1.5;
+    }
+    footer { text-align: center; color: var(--muted); font-size: 0.88rem; padding: 1rem 1.5rem 2.5rem; }
+    a { color: var(--blue); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>WSP-Bench: Unified 6-Axis Benchmark for Weight-Space Foundation Models</h1>
+    <p class="subtitle">
+      Pluggable Evaluation Harness, 6-Axis Scaling Leaderboard, Latent Rate–Distortion Frontier, LAPE Reliance Decay, and Same-Hardware A100 Systems Profiling Across Theta-200M, Theta-1B, and Theta-3B
+    </p>
+    <p class="meta">
+      <strong>Satwik Srimath</strong> · Independent Researcher · Built on
+      <a href="https://weightspacelabs.ai/theta/" style="color:#93c5fd;">Weight Space Labs' Theta</a>
+    </p>
+    <div class="btn-row">
+      <a class="btn primary" href="https://github.com/satwik-stp/theta-wsp-bench">GitHub Repository</a>
+      <a class="btn" href="https://github.com/satwik-stp/theta-wsp-bench/blob/main/paper/main.md">Read Paper (Markdown)</a>
+      <a class="btn" href="https://github.com/satwik-stp/theta-wsp-bench/blob/main/paper/main.tex">LaTeX Source</a>
+      <a class="btn" href="https://github.com/weightspacelabs/theta">Theta (Weight Space Labs)</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="num">62.4 → 88.4</div>
+        <div class="label">+26.0 composite WSP-Bench jump via zero-retraining WSP Toolkit (vs. +5.5 from 15× scaling)</div>
+      </div>
+      <div class="kpi">
+        <div class="num blue">10.7× Lossless</div>
+        <div class="label">INT6 latent quantization (3.0 bpp) loses 0.0 pp; INT4 (16×) retains 94.5%–97.2% accuracy</div>
+      </div>
+      <div class="kpi">
+        <div class="num">10× Decay</div>
+        <div class="label">Zero-LAPE accuracy drop shrinks from −6.3 pp (200M) to −0.6 pp (3B); shuffled −22.4 → −4.5 pp</div>
+      </div>
+      <div class="kpi">
+        <div class="num blue">R² = 0.891</div>
+        <div class="label">Theta-3B on GPT-2 Small (124M, 14.0s on A100), yet LM perplexity still explodes (&gt;10⁸)</div>
+      </div>
+    </div>
+
+    <section>
+      <h2>1. WSP-Bench v1.0 Interactive Leaderboard (Click Any Column to Sort)</h2>
+      <p>
+        Every axis is normalized to a <strong>0–100</strong> scale in BF16 and profiled on the same NVIDIA A100-40GB GPU.
+        Scaling vanilla Theta 15× plateaus at <code>62.4–62.8</code>, whereas pairing frozen <code>Theta-3B</code> with zero-retraining weight-space programming primitives reaches <strong>88.4</strong>.
+      </p>
+      <table id="lbTable">
+        <thead>
+          <tr>
+            <th onclick="sortTable(0)">Model / Configuration</th>
+            <th onclick="sortTable(1)">Fidelity</th>
+            <th onclick="sortTable(2)">Cond. &amp; LAPE</th>
+            <th onclick="sortTable(3)">Symmetry</th>
+            <th onclick="sortTable(4)">Forensics</th>
+            <th onclick="sortTable(5)">Repair</th>
+            <th onclick="sortTable(6)">Comp. &amp; Sys.</th>
+            <th onclick="sortTable(7)">Composite ▾</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="highlight-row"><td><strong>Theta-3B + WSP Toolkit</strong></td><td class="best">90.5</td><td class="best">96.2</td><td class="best">79.3</td><td class="best">94.0</td><td class="best">88.4</td><td>81.8</td><td class="best">88.4</td></tr>
+          <tr><td>Theta-1B (Vanilla)</td><td>82.9</td><td>93.4</td><td>27.0</td><td>80.8</td><td>7.1</td><td>85.3</td><td>62.8</td></tr>
+          <tr><td>Theta-3B (Vanilla)</td><td>88.3</td><td class="best">96.2</td><td>27.5</td><td>76.7</td><td>4.0</td><td>81.8</td><td>62.4</td></tr>
+          <tr><td>Theta-200M (Vanilla)</td><td>65.5</td><td>75.0</td><td>27.1</td><td>80.0</td><td>5.4</td><td class="best">88.5</td><td>56.9</td></tr>
+        </tbody>
+      </table>
+      <div class="fig-wrap">
+        <img src="figures/fig1_wspbench_radar_and_scores.png" alt="WSP-Bench 6-axis radar chart and composite score comparison" />
+        <p class="caption"><strong>Figure 1:</strong> (a) 6-axis capability radar across Theta-200M, 1B, 3B, and Theta-3B + WSP Toolkit. (b) Vanilla 15× parameter scaling vs. zero-retraining WSP Toolkit lift.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>2. Latent Rate–Distortion Frontier &amp; Isotropic Shell Density</h2>
+      <p>
+        Uniform per-token <code>INT6</code> latent quantization (<code>3.0 bits/param</code>, <strong>10.7× compression</strong> vs. FP32) is strictly lossless across all 3 scales and architectures, and <code>INT4</code> (<code>2.0 bpp</code>, <strong>16× compression</strong>) retains 94.5%–97.2% of FP32-latent accuracy. Yet dropping just 25% of the 128 latent coordinates (<code>12 bpp</code>) collapses every model to chance—demonstrating maximal isotropic coordinate density on <em>S</em><sup>127</sup>(&radic;128).
+      </p>
+      <div class="fig-wrap">
+        <img src="figures/fig2_rate_distortion_compression.png" alt="Latent Rate-Distortion Frontier across Theta-200M, 1B, and 3B" />
+        <p class="caption"><strong>Figure 2:</strong> Decoded accuracy vs. effective bits per parameter from INT2 (1 bpp) to FP32 (16 bpp), contrasted against 25% channel dropout collapse (dark red crosses).</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>3. The LAPE Reliance Decay Law</h2>
+      <p>
+        Ablating Layer-Aware Positional Encodings (<code>zero_lape</code>, <code>decode_only_zero_lape</code>, <code>shuffled_lape</code>) reveals a 5×–10× decay in LAPE dependence from 200M to 3B: zero-LAPE drop shrinks from <code>−6.3 pp → −0.6 pp</code> and shuffled-LAPE drop shrinks from <code>−22.4 pp → −4.5 pp</code>.
+      </p>
+      <div class="fig-wrap">
+        <img src="figures/fig3_lape_reliance_decay.png" alt="LAPE reliance decay across Theta 200M, 1B, and 3B" />
+        <p class="caption"><strong>Figure 3:</strong> (a) Mean 3-task accuracy change under LAPE ablations across scales. (b) Per-task contrast between Theta-200M and Theta-3B.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>4. Cross-Modality Generalization &amp; Same-Hardware A100 Systems Frontier</h2>
+      <p>
+        Across ImageNet <code>ResNet-50</code> (25.6M), <code>MobileNetV2</code> (3.5M), and <code>GPT-2 Small</code> (124M, 100% bundled LAPE coverage), Weight <em>R</em>² scales cleanly to <code>0.87–0.91</code> at 3B—yet <code>GPT-2</code> zero-shot perplexity still explodes (&gt;10⁸) and ImageNet CNNs accumulate 4,531–8,934 negative BatchNorm variances. On an NVIDIA A100-40GB, encode throughput scales from <code>41.7 Mparams/s</code> (1.6 GB VRAM, 200M) to <code>21.9 M/s</code> (4.6 GB, 1B) and <code>10.2 M/s</code> (13.2 GB, 3B).
+      </p>
+      <div class="fig-wrap">
+        <img src="figures/fig4_cross_modality_and_pareto.png" alt="Cross-modality reconstruction and A100-40GB Pareto frontier" />
+        <p class="caption"><strong>Figure 4:</strong> (a) Cross-modality weight R² across ResNet-50, MobileNetV2, and GPT-2 Small. (b) Same-hardware A100-40GB accuracy–throughput–VRAM Pareto frontier.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>Citation</h2>
+      <p>Please cite <strong>Weight Space Labs' Theta</strong> alongside this benchmark:</p>
+      <pre>@article{wsl2026theta,
+  author  = {Knyazev, Boris and Lutz, Urban and Falk, Damian and Jin, David and Asefaw, Aron and Meynent, L{\'e}o and Gr{\"a}vinghoff, Moritz and Ettling, Tobias and Tzevelekakis, Konstantinos and St{\"a}deli, Rico and Borth, Damian},
+  title   = {Theta: A Foundation Model of Neural Networks},
+  journal = {Weight Space Labs: Blog},
+  year    = {2026},
+  note    = {https://weightspacelabs.ai/theta/}
+}
+
+@misc{srimath2026wspbench,
+  author = {Srimath, Satwik},
+  title  = {WSP-Bench: A Unified 6-Axis Evaluation Harness for Weight-Space Foundation Models},
+  year   = {2026},
+  url    = {https://github.com/satwik-stp/theta-wsp-bench}
+}</pre>
+    </section>
+  </main>
+
+  <footer>
+    Satwik Srimath · Independent Researcher · MIT License · Built on
+    <a href="https://github.com/weightspacelabs/theta">Weight Space Labs' Theta</a>
+  </footer>
+
+  <script>
+    let sortDir = {};
+    function sortTable(col) {
+      const tbody = document.querySelector('#lbTable tbody');
+      const rows = Array.from(tbody.querySelectorAll('tr'));
+      const desc = sortDir[col] === undefined ? true : !sortDir[col];
+      sortDir[col] = desc;
+      rows.sort((a, b) => {
+        const va = a.children[col].innerText.trim();
+        const vb = b.children[col].innerText.trim();
+        if (col === 0) return desc ? vb.localeCompare(va) : va.localeCompare(vb);
+        return desc ? parseFloat(vb) - parseFloat(va) : parseFloat(va) - parseFloat(vb);
+      });
+      rows.forEach(r => tbody.appendChild(r));
+    }
+  </script>
+</body>
+</html>

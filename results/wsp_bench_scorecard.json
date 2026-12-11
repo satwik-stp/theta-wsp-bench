@@ -1,0 +1,102 @@
+{
+  "benchmark": "WSP-Bench v1.0",
+  "hardware_profiled": "NVIDIA A100-SXM4-40GB",
+  "models": {
+    "theta-200M": {
+      "axis_scores": {
+        "fidelity": 65.5,
+        "conditioning": 74.99,
+        "symmetry": 27.08,
+        "forensics": 80.0,
+        "repair": 5.37,
+        "compression_systems": 88.53
+      },
+      "composite_score": 56.91,
+      "raw_submetrics": {
+        "mean_top1_retention_pct": 65.5,
+        "ws_tta_k8_retention_pct": 70.44,
+        "lape_robustness_pct": 74.99,
+        "vit_perm_equivariance_pct": 65.81,
+        "scale_explosion_before_pct": 7.8,
+        "scale_explosion_after_canon_pct": 64.04,
+        "ref_git_blame_auroc_pct": 99.72,
+        "zeroref_rn18_bitflip_auroc_pct": 93.99,
+        "permuted_provenance_auroc_pct": 46.3,
+        "global_decode_bug_retention_pct": 5.37,
+        "surgical_latent_128shot_retention_pct": 71.57,
+        "int4_16x_retention_pct": 94.21,
+        "cross_modality_mean_r2_pct": 75.9,
+        "a100_mean_encode_Mparams_per_s": 41.68,
+        "a100_peak_vram_gb": 1.62
+      }
+    },
+    "theta-1B": {
+      "axis_scores": {
+        "fidelity": 82.85,
+        "conditioning": 93.41,
+        "symmetry": 27.01,
+        "forensics": 80.78,
+        "repair": 7.1,
+        "compression_systems": 85.34
+      },
+      "composite_score": 62.75,
+      "raw_submetrics": {
+        "mean_top1_retention_pct": 82.85,
+        "ws_tta_k8_retention_pct": 85.22,
+        "lape_robustness_pct": 93.41,
+        "vit_perm_equivariance_pct": 62.37,
+        "scale_explosion_before_pct": 9.3,
+        "scale_explosion_after_canon_pct": 81.09,
+        "ref_git_blame_auroc_pct": 99.9,
+        "zeroref_rn18_bitflip_auroc_pct": 86.89,
+        "permuted_provenance_auroc_pct": 55.56,
+        "global_decode_bug_retention_pct": 7.1,
+        "surgical_latent_128shot_retention_pct": 81.34,
+        "int4_16x_retention_pct": 92.78,
+        "cross_modality_mean_r2_pct": 83.63,
+        "a100_mean_encode_Mparams_per_s": 21.88,
+        "a100_peak_vram_gb": 4.58
+      }
+    },
+    "theta-3B": {
+      "axis_scores": {
+        "fidelity": 88.27,
+        "conditioning": 96.23,
+        "symmetry": 27.5,
+        "forensics": 76.74,
+        "repair": 4.01,
+        "compression_systems": 81.83
+      },
+      "composite_score": 62.43,
+      "raw_submetrics": {
+        "mean_top1_retention_pct": 88.27,
+        "ws_tta_k8_retention_pct": 90.47,
+        "lape_robustness_pct": 96.23,
+        "vit_perm_equivariance_pct": 60.49,
+        "scale_explosion_before_pct": 12.88,
+        "scale_explosion_after_canon_pct": 89.05,
+        "ref_git_blame_auroc_pct": 99.83,
+        "zeroref_rn18_bitflip_auroc_pct": 82.24,
+        "permuted_provenance_auroc_pct": 48.15,
+        "global_decode_bug_retention_pct": 4.01,
+        "surgical_latent_128shot_retention_pct": 88.43,
+        "int4_16x_retention_pct": 95.03,
+        "cross_modality_mean_r2_pct": 89.07,
+        "a100_mean_encode_Mparams_per_s": 10.18,
+        "a100_peak_vram_gb": 13.18
+      }
+    },
+    "theta-3B + WSP Toolkit": {
+      "axis_scores": {
+        "fidelity": 90.47,
+        "conditioning": 96.23,
+        "symmetry": 79.31,
+        "forensics": 94.02,
+        "repair": 88.43,
+        "compression_systems": 81.83
+      },
+      "composite_score": 88.38,
+      "note": "Zero-retraining inference & preprocessing upgrades: WS-TTA (K=8) + Zero-Data Scale Canonicalization + Git Re-Basin Alignment + 128-Shot Surgical Latent Repair"
+    }
+  }
+}

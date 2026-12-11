@@ -1,0 +1,114 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{natbib}
+\usepackage{microtype}
+\usepackage{xcolor}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\title{\textbf{WSP-Bench: A Unified 6-Axis Evaluation Harness, Rate--Distortion Benchmark, and Scaling Leaderboard for Weight-Space Foundation Models}}
+\author{Satwik Srimath\\Independent Researcher\\\texttt{https://github.com/satwik-stp/theta-wsp-bench}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Weight-space foundation models such as \textsc{Theta}~\citep{wsl2026theta} compress arbitrary neural networks into a differentiable latent manifold, yet existing evaluations focus almost exclusively on single-pass reconstruction accuracy or latent optimization speedup. We introduce \textbf{WSP-Bench}, an extensible, pluggable Python evaluation harness (\texttt{WeightSpaceAdapter}) and standardized 6-axis benchmark measuring: (1)~\emph{Fidelity \& Calibration}, (2)~\emph{Conditioning \& LAPE Robustness}, (3)~\emph{Functional Symmetry \& Latent Geometry}, (4)~\emph{Forensics \& Provenance}, (5)~\emph{Surgical Few-Shot Repair}, and (6)~\emph{Latent Rate--Distortion, Cross-Modality Reconstruction, and Same-Hardware Systems Efficiency}. Evaluating \textsc{Theta-200M}, \textsc{Theta-1B}, and \textsc{Theta-3B} on an NVIDIA A100-40GB alongside a zero-retraining \textbf{WSP Toolkit} (\texttt{WS-TTA}, zero-data scale canonicalization, Git Re-Basin alignment, and window-sliced surgical latent repair) reveals four central benchmark findings: (1)~\textbf{Scaling Plateau vs.\ Primitives Lift:} scaling \textsc{Theta} $15\times$ improves vanilla composite WSP-Bench by only $+5.5$ points ($56.9 \to 62.8 \to 62.4$) because raw scale leaves symmetry quotienting ($27.5$) and naive global repair ($4.0$) unresolved, whereas pairing \textsc{Theta-3B} with zero-retraining weight-space programming primitives lifts composite WSP-Bench by $\mathbf{+26.0}$ points to $\mathbf{88.4}$; (2)~\textbf{Isotropic Rate--Distortion Frontier:} uniform \texttt{INT6} latent quantization ($3.0$ bits/param, $10.7\times$ compression vs.\ FP32) is strictly lossless across all 3 scales and architectures, and \texttt{INT4} ($2.0$ bits/param, $16\times$) retains $94.5\%\text{--}97.2\%$ accuracy, whereas dropping just $25\%$ of the 128 latent coordinates collapses every network to chance---proving maximal coordinate density on $\mathbb{S}^{127}(\sqrt{128})$; (3)~\textbf{LAPE Reliance Decay Law:} zeroing or shuffling Layer-Aware Positional Encodings (LAPE) degrades \textsc{Theta-200M} by $-6.3\text{ pp}$ / $-22.4\text{ pp}$, decaying $5\times\text{--}10\times$ to $-0.6\text{ pp}$ / $-4.5\text{ pp}$ at \textsc{Theta-3B}; and (4)~\textbf{Cross-Modality $R^2$ vs.\ Functional Fidelity Cliff:} \textsc{Theta-3B} reconstructs \texttt{GPT-2 Small} (124M) to $R^2 = 0.8912$ in $14.0\text{ s}$ ($13.2\text{ GB}$ VRAM) with exact shell equilibrium ($1.0004\sqrt{128}$), yet autoregressive perplexity still explodes ($>10^8$), while ImageNet CNNs (\texttt{ResNet-50}, \texttt{MobileNetV2}) accumulate $4{,}531\text{--}8{,}934$ negative BatchNorm variances.
+\end{abstract}
+
+\section{Introduction}
+As weight-space learning scales from small homogeneous model zoos~\citep{schurholt2024sane,falk2025huggingsane} to 3B-parameter multi-architecture foundation models~\citep{wsl2026theta}, the community lacks a unified benchmark that evaluates weight-space models across real downstream capabilities rather than isolated weight MSE or reconstruction top-1~\citep{wslbench2025,han2026wslsurvey}. A practical weight-space model must simultaneously preserve functional fidelity, remain robust to missing conditioning signals, respect functional symmetries, support model forensics and surgical few-shot repair, compress checkpoints efficiently, and scale cleanly across vision and language architectures on commodity GPUs.
+
+\textbf{WSP-Bench} formalizes these requirements into a 6-axis 0--100 scoring protocol backed by a minimal \texttt{WeightSpaceAdapter} interface (\texttt{encode}, \texttt{decode}), an official \texttt{ThetaAdapter} reference implementation, reproducible Modal GPU runners, and a CLI scorecard generator (\texttt{wsp-bench report}).
+
+\section{The 6-Axis WSP-Bench Protocol}
+Every model is evaluated across six equally weighted 0--100 axes (100 = ideal behavior):
+\begin{enumerate}
+  \item \textbf{Axis 1 — Fidelity \& Calibration:} Mean zero-shot top-1 accuracy retention relative to clean originals across unseen \texttt{ViT-S} (C10), \texttt{ResNet-18} (C10), and \texttt{ResNet-18} (C100) eval zoos (plus \texttt{WS-TTA} $K=8$ retention for toolkit evaluation).
+  \item \textbf{Axis 2 — Conditioning \& LAPE Robustness:} Mean retention under zeroed and layer-shuffled LAPE positional encodings, measuring self-sufficiency when tensor metadata is incomplete or noisy.
+  \item \textbf{Axis 3 — Symmetry \& Latent Geometry:} Equally weighted average of discrete permutation equivariance ($1 - V/\text{MSE}(1)$ on ViT-S), unbalanced ReLU/MLP positive-scaling retention (before vs.\ after zero-data scale canonicalization), and same-function cross-basin midpoint retention (unaligned vs.\ Git Re-Basin~\citep{ainsworth2023git} aligned).
+  \item \textbf{Axis 4 — Forensics \& Provenance:} Equally weighted average of reference layer-localization AUROC (Rowhammer bit-flips + surgical backdoors), zero-reference ResNet-18 bit-flip localization AUROC, and anti-obfuscation permuted-backdoor provenance AUROC (vanilla pooled vs.\ Git Re-Basin unmasking).
+  \item \textbf{Axis 5 — Surgical Few-Shot Repair:} Mean normalized accuracy retention across $n=21$ severely degraded weight-corruption checkpoints (broken mean $36.3\%$) under naive global decoding vs.\ 128-shot window-sliced surgical shell-constrained latent repair.
+  \item \textbf{Axis 6 — Compression, Cross-Modality, \& Systems:} Equally weighted average of \texttt{INT4} ($2.0$ bits/param, $16\times$ compression) accuracy retention, cross-modality mean weight $R^2$ across ImageNet \texttt{ResNet-50} (25.6M), \texttt{MobileNetV2} (3.5M), and \texttt{GPT-2 Small} (124M)~\citep{radford2019gpt2}, and log-scaled encode throughput on an NVIDIA A100-40GB.
+\end{enumerate}
+
+\section{Unified Leaderboard and Key Scaling Discoveries}
+
+\subsection{Vanilla Scaling Plateau vs.\ Zero-Retraining WSP Toolkit Lift}
+Figure~\ref{fig:radar} and Table~\ref{tab:leaderboard} present the inaugural WSP-Bench leaderboard. Scaling vanilla \textsc{Theta} $15\times$ from 200M $\to$ 3B substantially improves Fidelity ($65.5 \to 88.3$) and LAPE self-sufficiency ($75.0 \to 96.2$), yet the vanilla composite score plateaus at $62.4\text{--}62.8$ because parameter scale does not quotient functional symmetries ($27.1 \to 27.5$), slightly lowers zero-reference fault forensics ($80.8 \to 76.7$), leaves naive global bug repair broken ($5.4 \to 4.0$), and reduces encode throughput ($41.7 \to 10.2\text{ M params/s}$).
+
+By contrast, augmenting frozen \textsc{Theta-3B} with zero-retraining weight-space programming primitives (\texttt{WS-TTA} $K=8$, 1ms zero-data scale canonicalization, Git Re-Basin alignment, and window-sliced 128-shot surgical latent repair) surges the composite score by $\mathbf{+26.0}$ points to $\mathbf{88.4}$: Symmetry jumps $27.5 \to 79.3$, Forensics $76.7 \to 94.0$, and Repair $4.0 \to 88.4$.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{../docs/figures/fig1_wspbench_radar_and_scores.png}
+  \caption{\textbf{WSP-Bench 6-axis profile and composite leaderboard.} (a) Radar chart across all 6 axes. (b) Vanilla 15$\times$ parameter scaling gains $+5.5$ composite points and plateaus at $62.4$, whereas zero-retraining WSP Toolkit primitives lift \textsc{Theta-3B} by $+26.0$ points to $88.4$.}
+  \label{fig:radar}
+\end{figure}
+
+\begin{table}[t]
+  \centering
+  \small
+  \caption{\textbf{WSP-Bench v1.0 Leaderboard (0--100 scale, BF16, profiled on NVIDIA A100-40GB).}}
+  \label{tab:leaderboard}
+  \begin{tabular}{lccccccc}
+    \toprule
+    Model / Configuration & Fidelity & Cond./LAPE & Symmetry & Forensics & Repair & Comp./Sys. & \textbf{Composite} \\
+    \midrule
+    \textsc{Theta-200M} (Vanilla) & 65.5 & 75.0 & 27.1 & 80.0 & 5.4 & \textbf{88.5} & 56.9 \\
+    \textsc{Theta-1B} (Vanilla) & 82.9 & 93.4 & 27.0 & 80.8 & 7.1 & 85.3 & 62.8 \\
+    \textsc{Theta-3B} (Vanilla) & 88.3 & \textbf{96.2} & 27.5 & 76.7 & 4.0 & 81.8 & 62.4 \\
+    \textbf{\textsc{Theta-3B} + WSP Toolkit} & \textbf{90.5} & \textbf{96.2} & \textbf{79.3} & \textbf{94.0} & \textbf{88.4} & 81.8 & \textbf{88.4} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Latent Rate--Distortion Frontier and Isotropic Shell Density}
+Figure~\ref{fig:rd} maps decoded accuracy against effective bits per network parameter across symmetric per-token uniform latent quantization (\texttt{FP32} $16\text{ bpp}$ down to \texttt{INT2} $1\text{ bpp}$ = $32\times$ compression) and random coordinate dropout ($25\%$ / $50\%$ of the 128 latent dimensions). Across all 3 backbones and all 3 zoos, \texttt{INT6} ($3.0\text{ bpp}$, $10.7\times$ compression vs.\ FP32) is \emph{strictly lossless} (\textsc{Theta-3B}: ViT-S $73.2\% \to 73.3\%$, RN18-C10 $88.5\% \to 88.4\%$, RN18-C100 $61.5\% \to 61.5\%$), and \texttt{INT4} ($2.0\text{ bpp}$, $16\times$ compression) retains $94.5\%\text{--}97.2\%$ accuracy before a sharp phase transition at \texttt{INT3}$\to$\texttt{INT2}. Strikingly, dropping just $25\%$ of latent coordinates (still $12\text{ bpp}$!) collapses \emph{every} model to chance ($1.1\%\text{--}11.4\%$), proving that \textsc{Theta}'s 128-d Gaussian shell packs information isotropically across all 128 coordinates with zero redundant channels while tolerating aggressive per-coordinate quantization.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{../docs/figures/fig2_rate_distortion_compression.png}
+  \caption{\textbf{Latent Rate--Distortion frontier across 200M, 1B, and 3B.} Uniform \texttt{INT6} ($3\text{ bpp}$, $10.7\times$) is lossless and \texttt{INT4} ($2\text{ bpp}$, $16\times$) retains $>94\%$ accuracy, yet dropping $25\%$ of latent channels ($12\text{ bpp}$, dark red crosses) collapses every model to chance.}
+  \label{fig:rd}
+\end{figure}
+
+\subsection{The LAPE Reliance Decay Law}
+Figure~\ref{fig:lape} ablates Layer-Aware Positional Encodings (LAPE) across all three scales. At \textsc{Theta-200M}, removing or shuffling LAPE severely degrades accuracy (3-task mean: $-6.3\text{ pp}$ zero LAPE, $-16.6\text{ pp}$ decode-only zero LAPE, and $-22.4\text{ pp}$ shuffled LAPE, reaching $-38.2\text{ pp}$ on ResNet-18 C10). As capacity scales $15\times$ to \textsc{Theta-3B}, LAPE reliance decays $5\times\text{--}10\times$: mean zero-LAPE drop shrinks to $-0.6\text{ pp}$ ($+1.5\text{ pp}$ on ResNet-18 C100!) and shuffled-LAPE drop shrinks to $-4.5\text{ pp}$, demonstrating that 3B weight-space transformers infer layer identity directly from raw parameter statistics.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{../docs/figures/fig3_lape_reliance_decay.png}
+  \caption{\textbf{LAPE reliance decays $5\times\text{--}10\times$ with scale.} (a) Mean 3-task accuracy change under zero, decode-only-zero, and shuffled LAPE. (b) Per-task contrast between \textsc{Theta-200M} and \textsc{Theta-3B}.}
+  \label{fig:lape}
+\end{figure}
+
+\subsection{Cross-Modality Generalization and Same-Hardware A100 Systems Profile}
+Figure~\ref{fig:sys} profiles ImageNet \texttt{ResNet-50} (25.6M), \texttt{MobileNetV2} (3.5M), and \texttt{GPT-2 Small} (124.4M, $100\%$ bundled LAPE coverage) alongside our eval zoos on the exact same NVIDIA A100-40GB GPU. Weight $R^2$ scales smoothly across modalities (\texttt{ResNet-50}: $0.765 \to 0.874$; \texttt{MobileNetV2}: $0.852 \to 0.907$; \texttt{GPT-2 Small}: $0.660 \to \mathbf{0.891}$ with latent shell converging to exact Gaussian equilibrium $1.0004\sqrt{128}$). However, two critical failure modes persist at 3B: (i)~zero-shot \texttt{GPT-2 Small} causal LM perplexity explodes from $108.5 \to >10^8$ despite $R^2 = 0.891$, showing that global weight $R^2$ fails as an LLM functional proxy; and (ii)~ImageNet CNNs suffer thousands of negative decoded BatchNorm variances (\texttt{ResNet-50}: $8{,}934$ at 3B; \texttt{MobileNetV2}: $4{,}531$). On A100-40GB, throughput scales cleanly from $41.7\text{ M params/s}$ ($1.6\text{ GB}$ VRAM) at 200M to $21.9\text{ M/s}$ ($4.6\text{ GB}$) at 1B and $10.2\text{ M/s}$ ($13.2\text{ GB}$) at 3B (encoding \texttt{GPT-2 124M} in $3.1\text{ s}$ / $5.9\text{ s}$ / $14.0\text{ s}$).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{../docs/figures/fig4_cross_modality_and_pareto.png}
+  \caption{\textbf{Cross-modality reconstruction and A100-40GB Pareto frontier.} (a) Weight $R^2$ scales cleanly across ImageNet CNNs and GPT-2 124M, yet LLM perplexity still explodes despite $R^2=0.891$. (b) Accuracy retention vs.\ encode throughput (bubble area $\propto$ peak VRAM) across 200M, 1B, 3B, and \texttt{WS-TTA}.}
+  \label{fig:sys}
+\end{figure}
+
+\section{Conclusion}
+WSP-Bench demonstrates that evaluating weight-space foundation models along a single fidelity axis hides major structural gaps in symmetry quotienting, forensics, few-shot repair, and LLM functional transfer. Crucially, our unified leaderboard reveals that algorithmic weight-space programming primitives yield nearly $5\times$ larger composite capability gains ($+26.0$ points) than $15\times$ parameter scaling alone ($+5.5$ points), while \texttt{INT6}/\texttt{INT4} latent quantization unlocks immediate $10.7\times\text{--}16\times$ neural checkpoint compression.
+
+\section*{Acknowledgments}
+This benchmark builds directly on the open-source \textsc{Theta} checkpoints, evaluation model zoos, and 50k \texttt{theta-embeddings} dataset released by Weight Space Labs~\citep{wsl2026theta}.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

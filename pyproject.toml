@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "theta-wsp-bench"
+version = "0.1.0"
+description = "WSP-Bench: A unified 6-axis evaluation harness, latent rate-distortion benchmark, LAPE ablation suite, and systems leaderboard for Weight-Space Foundation Models."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Satwik Srimath" }]
+requires-python = ">=3.10"
+dependencies = [
+    "wsl-theta>=1.0.2",
+    "torch>=2.4",
+    "torchvision>=0.19",
+    "timm>=1.0.31",
+    "transformers>=4.51.0",
+    "datasets>=3.0",
+    "safetensors>=0.4",
+    "huggingface-hub>=0.24",
+    "numpy>=1.26",
+    "scipy>=1.13",
+    "matplotlib>=3.9",
+]
+
+[project.scripts]
+wsp-bench = "wsp_bench.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
